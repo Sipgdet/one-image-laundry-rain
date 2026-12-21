@@ -5,7 +5,6 @@ This program copies it to the output directory byte for byte.
 Deterministic, no network, no clock, no randomness.
 """
 import os
-import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -15,8 +14,13 @@ TARGET = OUTPUT_DIR / "entry.png"
 
 
 def main():
+    data = SOURCE.read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise SystemExit("entry.png is not a PNG")
+    if len(data) > 1024 * 1024:
+        raise SystemExit("entry.png is over 1 MiB")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(SOURCE, TARGET)
+    TARGET.write_bytes(data)
 
 
 if __name__ == "__main__":
